@@ -17,6 +17,18 @@ defmodule Mongo.Auth do
           state
       end
 
+    # Force legacy protocol for auth if configured
+    # This is needed for compatibility with authentication proxies (e.g., hoop.dev)
+    # that expect OP_QUERY format instead of OP_MSG format
+    auth_state =
+      case opts[:auth_legacy_protocol] || state[:auth_legacy_protocol] do
+        true ->
+          Map.put(auth_state, :use_op_msg, false)
+
+        _ ->
+          auth_state
+      end
+
     case opts |> credentials() |> mechanism.auth(auth_state) do
       :ok ->
         {:ok, state}

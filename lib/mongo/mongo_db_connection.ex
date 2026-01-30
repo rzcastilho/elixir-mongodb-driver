@@ -36,6 +36,7 @@ defmodule Mongo.MongoDBConnection do
       write_concern: Map.new(write_concern),
       wire_version: 0,
       auth_mechanism: opts[:auth_mechanism] || nil,
+      auth_legacy_protocol: opts[:auth_legacy_protocol] || false,
       connection_type: Keyword.fetch!(opts, :connection_type),
       server_pid: Keyword.get(opts, :server_pid),
       topology_pid: Keyword.fetch!(opts, :topology_pid),

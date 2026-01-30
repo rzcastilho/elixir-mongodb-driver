@@ -44,6 +44,7 @@ defmodule Mongo.UrlParser do
     "readPreferenceTags" => :string,
     "authSource" => :string,
     "authMechanism" => ["SCRAM-SHA-1", "MONGODB-CR", "MONGODB-X509", "GSSAPI", "PLAIN"],
+    "authLegacyProtocol" => ["true", "false"],
     "gssapiServiceName" => :string,
     "localThresholdMS" => :number,
     "serverSelectionTimeoutMS" => :number,
