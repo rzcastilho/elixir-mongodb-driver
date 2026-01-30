@@ -51,6 +51,11 @@ defmodule Mongo.MongoDBConnection.Utils do
         false -> state.database
       end
 
+    # Debug logging for authentication commands
+    if Keyword.has_key?(command, :saslStart) or Keyword.has_key?(command, :saslContinue) do
+      Logger.debug("MongoDB Auth: Using OP_MSG protocol, db=#{db}")
+    end
+
     command = command ++ ["$db": db]
 
     request = op_msg(flags: 0, sections: [section(payload_type: 0, payload: payload(doc: command))])
@@ -66,6 +71,11 @@ defmodule Mongo.MongoDBConnection.Utils do
         true -> namespace("$cmd", nil, "$external")
         false -> namespace("$cmd", state, nil)
       end
+
+    # Debug logging for authentication commands
+    if Keyword.has_key?(command, :saslStart) or Keyword.has_key?(command, :saslContinue) do
+      Logger.debug("MongoDB Auth: Using OP_QUERY protocol, namespace=#{ns}")
+    end
 
     request = op_query(coll: ns, query: command, select: "", num_skip: 0, num_return: 1, flags: [])
     post_request(request, id, state)

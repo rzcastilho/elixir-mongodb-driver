@@ -71,6 +71,32 @@ top
 |> Enum.to_list()
 ```
 
+### Connecting Through Authentication Proxies
+
+When connecting through authentication proxies (such as hoop.dev) that intercept and translate credentials, you may need to force the legacy OP_QUERY protocol for authentication. Some proxies expect the legacy protocol format to properly identify the authentication database and translate credentials.
+
+Use the `:auth_legacy_protocol` option:
+
+```elixir
+# Using keyword list options
+{:ok, conn} = Mongo.start_link(
+  hostname: "127.0.0.1",
+  port: 27018,
+  database: "my_database",
+  username: "proxy_user",
+  password: "proxy_password",
+  auth_source: "admin",
+  auth_legacy_protocol: true  # Required for some proxy gateways
+)
+
+# Using connection URL
+{:ok, conn} = Mongo.start_link(
+  url: "mongodb://proxy_user:proxy_password@127.0.0.1:27018/my_database?authSource=admin&authLegacyProtocol=true"
+)
+```
+
+**Note:** This option only affects authentication commands. All data operations (queries, updates, etc.) will continue using the modern OP_MSG protocol for optimal performance.
+
 For secure requests, you may need to add some more options; see the "AWS, TLS and Erlang SSL ciphers" section below.
 
 Failing operations return a `{:error, error}` tuple where `error` is a
